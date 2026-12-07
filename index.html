@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Agenda ML">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
@@ -655,7 +656,7 @@ const notified=new Set();
 function checkReminders(){if(!('Notification' in window)||Notification.permission!=='granted')return;const now=new Date(),td=today(),m=now.getHours()*60+now.getMinutes();
   for(const it of Object.values(items)){if(it.type==='content'||it.date!==td||!it.start||it.done)continue;const[h,mm]=it.start.split(':').map(Number),d=h*60+mm-m;
     if(d>=0&&d<=30&&!notified.has(it.id)){notified.add(it.id);const body=(it.type==='rec'?'Registrazione':'Impegno')+' alle '+it.start+': '+(it.title||'')+(it.place?' · '+it.place:'');
-      if(swReg&&swReg.showNotification)swReg.showNotification('Agenda MetaLibro',{body,icon:'icon-192.png',tag:it.id});else try{new Notification('Agenda MetaLibro',{body})}catch(e){}}}}
+      if(swReg&&swReg.showNotification)swReg.showNotification('Agenda MetaLibro',{body,icon:'icona-192.png',tag:it.id});else try{new Notification('Agenda MetaLibro',{body})}catch(e){}}}}
 setInterval(checkReminders,60000);
 if('Notification' in window&&Notification.permission==='default'){const b=$('#notif');b.hidden=false;b.onclick=async()=>{const p=await Notification.requestPermission();b.hidden=true;if(p==='granted'){toast('Promemoria attivi mentre l’app è aperta: ti avviso 30 minuti prima.');checkReminders()}}}
 
