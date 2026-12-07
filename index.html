@@ -312,7 +312,10 @@ async function flush(){if(flushing||!sb||mode!=='online')return;flushing=true;
   try{while(queue.length){const q=queue[0];let r;
       if(q.data)r=await sb.from(q.t).upsert({id:q.id,data:q.data,updated_at:new Date().toISOString()});
       else r=await sb.from(q.t).delete().eq('id',q.id);
-      if(r.error){if(/JWT|auth|permission|policy/i.test(r.error.message||'')){setSync('Accesso scaduto: rientra.');showLogin()}else setSync('Modifiche in attesa di connessione ('+queue.length+')');break}
+      if(r.error){const m=r.error.message||'';
+        if(/JWT expired|invalid JWT|not authenticated/i.test(m)||r.error.code==='PGRST301'){setSync('Accesso scaduto: rientra.');showLogin()}
+        else if(r.error.code||r.status){setSync('⚠ Non salvato ('+queue.length+' in attesa): '+m+(r.error.code?' ['+r.error.code+']':''))}
+        else setSync('Modifiche in attesa di connessione ('+queue.length+')');break}
       queue.shift();saveQ()}
     if(!queue.length)setSync('Salvato online · sincronizzato su tutti i dispositivi')}
   catch(e){setSync('Senza connessione: '+queue.length+' modifiche verranno salvate appena torni online')}
@@ -672,7 +675,7 @@ function subscribe(){if(channel)sb.removeChannel(channel);
     .subscribe()}
 async function start(){mode='online';hideLogin();setSync('Sincronizzazione…');
   try{await loadAll();subscribe();await flush();if(!queue.length)setSync('Salvato online · sincronizzato su tutti i dispositivi')}
-  catch(e){setSync('Senza connessione: mostro l’ultima copia salvata su questo dispositivo')}}
+  catch(e){setSync(e&&e.message?'⚠ Errore nel leggere i dati: '+e.message+(e.code?' ['+e.code+']':''):'Senza connessione: mostro l’ultima copia salvata su questo dispositivo')}}
 (async()=>{
   loadLocal();render();
   const C=window.ML_CONFIG||{};
@@ -687,6 +690,7 @@ async function start(){mode='online';hideLogin();setSync('Sincronizzazione…');
   if(data&&data.session)start();else if(Object.keys(items).length&&!navigator.onLine){setSync('Senza connessione: mostro l’ultima copia salvata')}else showLogin();
   sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT')showLogin()});
   window.addEventListener('online',()=>{if(mode==='online'){flush();loadAll().catch(()=>{})}});
+  $('#sync').style.cursor='pointer';$('#sync').title='Tocca per sincronizzare';$('#sync').onclick=()=>{if(mode==='online'){setSync('Sincronizzazione…');flush().then(()=>loadAll()).then(()=>{if(!queue.length)setSync('Salvato online · sincronizzato su tutti i dispositivi')}).catch(e=>setSync('⚠ '+(e.message||'Errore')))}};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mode==='online'){flush();loadAll().catch(()=>{})}});
 })();
 function migrate(){}
