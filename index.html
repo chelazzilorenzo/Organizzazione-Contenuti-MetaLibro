@@ -226,6 +226,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--paper)}tr.click:hover
 .row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;cursor:pointer;font-weight:500;color:var(--ink)}
+.sw.dot{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line2);cursor:pointer;position:relative;display:inline-block}
+.sw.dot.on{outline:2px solid var(--ink);outline-offset:2px}
+.sw.custom{background:conic-gradient(#FF5A4E,#FFD23F,#00F400,#4DA3FF,#B388FF,#FF6FB5,#FF5A4E)}.sw.custom input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;padding:0;border:0;cursor:pointer}
 .chip.on{background:var(--cc);border-color:var(--cc);color:var(--on);font-weight:600;box-shadow:0 0 10px rgba(0,244,0,.3)}
 .stages{border:1px solid var(--line2);border-radius:12px;padding:10px 14px 12px;margin:0}
 .stages legend{font-size:13px;font-weight:600;color:var(--mute);padding:0 6px}
@@ -300,6 +303,17 @@ const TASK={script:'Scrivere script',rec:'Registrare',edit:'Editare',sched:'Prog
 const PLAT=['Instagram','TikTok','YouTube','YT Shorts','Facebook'];
 const EVCAT=['Libreria','Presentazione','Fiera / festival','Riunione','Collaborazione','Altro'];
 const COL={content:'var(--cc)',rec:'var(--cr)',event:'var(--ce)',task:'var(--mute)'};
+const PALETTE=['#00F400','#7CF5B4','#2FA36B','#3DDBD9','#4DA3FF','#B388FF','#FF6FB5','#FF5A4E','#FF9F1C','#FFD23F','#EEF1EA','#8E958E'];
+const okCol=c=>/^#[0-9a-fA-F]{6}$/.test(c||'')?c:'';
+const onCol=c=>{const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#0B0D0B':'#FFFFFF'};
+const colE=e=>okCol(e.it.color)||COL[e.k];
+const barE=e=>late(e)?'var(--bad)':colE(e);
+function colorField(c){c=okCol(c);return `<div class="f">Colore<div class="chips" id="x-col"><button type="button" class="chip sw${c?'':' on'}" data-c="" title="Colore predefinito">Predefinito</button>${PALETTE.map(p=>`<button type="button" class="sw dot${p===c?' on':''}" data-c="${p}" style="background:${p}" aria-label="Colore ${p}"></button>`).join('')}<label class="sw dot custom${c&&!PALETTE.includes(c)?' on':''}" title="Altro colore" style="${c&&!PALETTE.includes(c)?'background:'+c:''}"><input type="color" value="${c||'#00F400'}" aria-label="Scegli un altro colore"></label></div></div>`}
+function wireColor(m){const box=m.querySelector('#x-col');if(!box)return;const pick=el=>{box.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));el.classList.add('on');dirty=true};
+  box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pick(b);box.dataset.v=b.dataset.c});
+  const cu=box.querySelector('.custom'),ci=cu.querySelector('input');ci.oninput=()=>{pick(cu);cu.style.background=ci.value;box.dataset.v=ci.value};
+  const on=box.querySelector('.on');box.dataset.v=on?(on.dataset.c!==undefined?on.dataset.c:ci.value):''}
+const readColor=m=>{const b=m.querySelector('#x-col');return b?okCol(b.dataset.v):''};
 const DEF={};
 
 let items={},cfg=clone(DEF),sb=null,mode='loading',canWrite=true;
@@ -376,7 +390,8 @@ let calMode=(()=>{try{return localStorage.getItem('ml-calmode')||(innerWidth<640
 let anchor=today(),sel=today();
 const monday=s=>addD(s,-wd(s));
 function slipHTML(e,ds){const cls=e.k==='task'?'task'+(late(e)?' late':''):e.k;const drag=e.k==='task'?e.it.id+'|'+e.s:e.it.id+'|';
-  return `<div class="slip ${cls}${e.done?' done':''}" draggable="true" data-drag="${esc(drag)}" data-open="${esc(e.it.id)}" title="${esc(label(e))}">${e.t&&e.k!=='task'?esc(e.t)+' ':''}${esc(label(e))}</div>`}
+  const c=okCol(e.it.color);const st=c?(e.k==='task'?(late(e)?'':`border-color:${c};`):`background:${c};color:${onCol(c)};box-shadow:none;`):'';
+  return `<div class="slip ${cls}${e.done?' done':''}" draggable="true" data-drag="${esc(drag)}" data-open="${esc(e.it.id)}" title="${esc(label(e))}"${st?` style="${st}"`:''}>${esc(label(e))}</div>`}
 function renderCal(){
   $$('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===calMode));$('.cal-wrap').classList.toggle('wk',calMode==='week');
   const td=today();
@@ -385,17 +400,17 @@ function renderCal(){
     let h='<div class="grid">'+['lun','mar','mer','gio','ven','sab','dom'].map(d=>`<div class="dow">${d}</div>`).join('');
     for(let i=0;i<42;i++){const ds=addD(start,i),d=pd(ds);if(i===35&&d.getMonth()!==a.getMonth())break;
       const en=dayEntries(ds),max=4;
-      h+=`<div class="cell${d.getMonth()!==a.getMonth()?' out':''}${ds===td?' today':''}${ds===sel?' sel':''}" data-day="${ds}" tabindex="0" role="button" aria-label="${fmtLong(ds)}, ${en.length} voci"><span class="n">${d.getDate()}</span>${en.slice(0,max).map(e=>slipHTML(e,ds)).join('')}${en.length>max?`<span class="more">+${en.length-max} altre</span>`:''}<span class="dots">${en.map(e=>`<b style="background:${late(e)?'var(--bad)':COL[e.k]}"></b>`).join('')}</span></div>`}
+      h+=`<div class="cell${d.getMonth()!==a.getMonth()?' out':''}${ds===td?' today':''}${ds===sel?' sel':''}" data-day="${ds}" tabindex="0" role="button" aria-label="${fmtLong(ds)}, ${en.length} voci"><span class="n">${d.getDate()}</span>${en.slice(0,max).map(e=>slipHTML(e,ds)).join('')}${en.length>max?`<span class="more">+${en.length-max} altre</span>`:''}<span class="dots">${en.map(e=>`<b style="background:${barE(e)}"></b>`).join('')}</span></div>`}
     $('#cal').innerHTML=h+'</div>'}
   else{const s=monday(anchor),days=[...Array(7)].map((_,i)=>addD(s,i));
     $('#cal-title').textContent=pd(days[0]).getDate()+' – '+fmtD(days[6]).slice(4);
     $('#cal').innerHTML='<div class="week">'+days.map(ds=>{const en=dayEntries(ds);
       return `<div class="wcol${ds===td?' today':''}" data-day="${ds}"><header data-pick="${ds}"><b>${pd(ds).getDate()}</b><span>${GG[wd(ds)].slice(0,3)}</span><button data-addday="${ds}" aria-label="Aggiungi il ${fmtLong(ds)}">+</button></header>
-      ${en.map(e=>`<div class="card${e.done?' done':''}" draggable="true" data-drag="${esc(e.k==='task'?e.it.id+'|'+e.s:e.it.id+'|')}" data-open="${esc(e.it.id)}" style="border-left-color:${late(e)?'var(--bad)':COL[e.k]}"><small>${esc(e.t||'')}${e.k==='task'?(late(e)?' in ritardo':' fase'):''}</small><b>${esc(label(e))}</b><small>${esc(sub(e))}</small></div>`).join('')}</div>`}).join('')+'</div>'}
+      ${en.map(e=>`<div class="card${e.done?' done':''}" draggable="true" data-drag="${esc(e.k==='task'?e.it.id+'|'+e.s:e.it.id+'|')}" data-open="${esc(e.it.id)}" style="border-left-color:${barE(e)}"><b>${esc(label(e))}</b><small>${late(e)?'In ritardo · ':''}${esc(sub(e))}</small></div>`).join('')}</div>`}).join('')+'</div>'}
   renderDay()}
 
 function entRow(e,showDate){const chk=e.k==='task'||e.k==='rec'||e.k==='event';
-  return `<div class="ent${e.done?' done':''}"><span class="bar" style="background:${late(e)?'var(--bad)':COL[e.k]}"></span>${chk?`<input type="checkbox" aria-label="Fatto" data-chk="${esc(e.it.id)}|${e.k==='task'?e.s:''}"${e.done?' checked':''}>`:''}<button class="main" data-open="${esc(e.it.id)}"><strong>${esc(label(e))}</strong><small>${esc(sub(e))}</small></button><span class="t">${showDate?esc(fmtD(e.date||e.it.date)):esc(e.t||'')}</span></div>`}
+  return `<div class="ent${e.done?' done':''}"><span class="bar" style="background:${barE(e)}"></span>${chk?`<input type="checkbox" aria-label="Fatto" data-chk="${esc(e.it.id)}|${e.k==='task'?e.s:''}"${e.done?' checked':''}>`:''}<button class="main" data-open="${esc(e.it.id)}"><strong>${esc(label(e))}</strong><small>${esc(sub(e))}</small></button><span class="t">${showDate?esc(fmtD(e.date||e.it.date)):esc(e.t||'')}</span></div>`}
 function renderDay(){
   const en=dayEntries(sel);
   $('#day').innerHTML=`<h3>${fmtLong(sel)}</h3><p class="hint">${rel(sel)}</p>
@@ -428,7 +443,7 @@ function renderTodo(){const td=today(),T=collectTasks();
 /* ---------- editors ---------- */
 let dirty=false;
 function openModal(html,mount){const m=$('#modal');m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;m.hidden=false;document.body.classList.add('lock');m.scrollTop=0;dirty=false;
-  m.oninput=()=>dirty=true;$$('[data-close]',m).forEach(b=>b.onclick=closeModal);mount(m);if(!canWrite){$$('input:not([type=file]),textarea,select',m).forEach(x=>x.disabled=true);$$('.chip,#f-plan,#addbtn,#nbtn,#e-add,[data-rm],[data-cx],#f-file',m).forEach(x=>x.disabled=true);$$('#f-save,#f-del,#f-dup,#s-imp,#s-json,#addsel,#nt,#e-new,#f-file',m).forEach(x=>{const l=x.closest('label,.row3,.cl');(l||x).style.display='none'})}const f=m.querySelector('input:not([type=checkbox])');if(f&&!f.value)f.focus()}
+  m.oninput=()=>dirty=true;$$('[data-close]',m).forEach(b=>b.onclick=closeModal);mount(m);wireColor(m);if(!canWrite){$$('input:not([type=file]),textarea,select',m).forEach(x=>x.disabled=true);$$('.chip,#f-plan,#addbtn,#nbtn,#e-add,[data-rm],[data-cx],#f-file',m).forEach(x=>x.disabled=true);$$('#f-save,#f-del,#f-dup,#s-imp,#s-json,#addsel,#nt,#e-new,#f-file',m).forEach(x=>{const l=x.closest('label,.row3,.cl');(l||x).style.display='none'})}const f=m.querySelector('input:not([type=checkbox])');if(f&&!f.value)f.focus()}
 function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML='';document.body.classList.remove('lock');render()}
 function armDel(btn,fn){btn.onclick=()=>{if(btn.dataset.arm){closeModal();fn()}else{btn.dataset.arm=1;btn.textContent='Conferma eliminazione'}}}
 const head=(t,k)=>`<header class="mh"><span class="kind" style="background:${COL[k]}"></span><h2>${t}</h2><button class="x" data-close aria-label="Chiudi">×</button></header>`;
@@ -453,6 +468,7 @@ function editContent(id,pre){pre=pre||{};
     <label class="f">Titolo<input id="f-title" value="${esc(it.title)}" placeholder="Es. 5 libri per l'inverno"></label>
     <div class="row3"><label class="f">Data di uscita<input type="date" id="f-date" value="${esc(it.date)}"></label><label class="f">Ora di uscita<input type="time" id="f-time" value="${esc(it.time)}"></label></div>
     <p class="hint" style="margin-top:-8px">Senza data resta tra le idee, nella sezione Da fare.</p>
+    ${colorField(it.color)}
     <div class="f">Piattaforme<div class="chips" id="f-plat">${PLAT.map(p=>`<button type="button" class="chip${(it.plat||[]).includes(p)?' on':''}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>
     <label class="f">Sessione di registrazione<select id="f-sess"><option value="">Nessuna</option>${sess.map(s=>`<option value="${esc(s.id)}"${s.id===it.session?' selected':''}>${esc(fmtD(s.date))} · ${esc(s.title||'Registrazione')}</option>`).join('')}</select></label>
     <fieldset class="stages"><legend>Avanzamento</legend>${stagesHTML(it)}
@@ -463,7 +479,7 @@ function editContent(id,pre){pre=pre||{};
     $$('#f-plat .chip',m).forEach(b=>b.onclick=()=>{b.classList.toggle('on');dirty=true});
     wireStages(m);wireScript($('#f-script'),$('#f-cnt'),$('#f-file'));
     $('#f-read').onclick=()=>reader($('#f-title').value||'Script',[{title:$('#f-title').value,script:$('#f-script').value}]);
-    const gather=()=>{Object.assign(it,{title:$('#f-title').value.trim(),date:$('#f-date').value,time:$('#f-time').value,plat:$$('#f-plat .on',m).map(b=>b.dataset.p),session:$('#f-sess').value,script:$('#f-script').value,notes:$('#f-notes').value,st:readStages(m)});return it};
+    const gather=()=>{Object.assign(it,{title:$('#f-title').value.trim(),date:$('#f-date').value,time:$('#f-time').value,plat:$$('#f-plat .on',m).map(b=>b.dataset.p),session:$('#f-sess').value,script:$('#f-script').value,notes:$('#f-notes').value,color:readColor(m),st:readStages(m)});return it};
     let prevDate=it.date;
     $('#f-date').onchange=()=>{const x=gather(),nd=x.date;if(!nd){prevDate='';return}
       if(prevDate){const dl=diff(prevDate,nd);for(const k of ['script','rec','edit','sched']){const v=x.st[k];if(v&&!v.done&&v.date&&!(k==='rec'&&x.session))v.date=addD(v.date,dl)}}
@@ -493,6 +509,7 @@ function editRec(id,pre){pre=pre||{};
     <div class="row3"><input id="nt" placeholder="Nuovo contenuto: titolo" aria-label="Titolo nuovo contenuto"><input type="date" id="nd" aria-label="Data di uscita del nuovo contenuto" title="Data di uscita (facoltativa)"><button type="button" class="btn ghost" id="nbtn">Crea e aggiungi</button></div>
     <div class="up"><button type="button" class="btn ghost sm" id="r-read">Leggi tutti gli script</button><button type="button" class="btn ghost sm" id="r-copy">Copia tutti gli script</button></div>
     <label class="ck"><input type="checkbox" id="r-done"${it.done?' checked':''}> Registrazione fatta <small>segna anche i contenuti collegati come registrati</small></label>
+    ${colorField(it.color)}
     <label class="f">Note<textarea id="r-notes" rows="3">${esc(it.notes)}</textarea></label></div>`+foot(id),m=>{
     draw(m);
     $('#r-planned').oninput=()=>{it.planned=$('#r-planned').value;$('#lcount').textContent=links.length+(it.planned?' su '+it.planned+' previsti':'')};
@@ -503,7 +520,7 @@ function editRec(id,pre){pre=pre||{};
     $('#r-copy').onclick=async()=>{const t=links.map(l=>'# '+l.title+'\n\n'+(l.script||'(script mancante)')).join('\n\n\n');try{await navigator.clipboard.writeText(t);toast('Script copiati.')}catch(e){toast('Copia non riuscita in questa finestra.')}};
     if(id)armDel($('#f-del'),()=>{del(id);putMany(linkedTo(id).map(c=>{c=clone(c);c.session='';return c}))});
     $('#f-save').onclick=async()=>{const d=$('#r-date').value;if(!d){$('#r-date').focus();toast('Scegli la data della registrazione.');return}
-      Object.assign(it,{title:$('#r-title').value.trim()||'Registrazione',date:d,start:$('#r-start').value,end:$('#r-end').value,place:$('#r-place').value,planned:$('#r-planned').value,notes:$('#r-notes').value,done:$('#r-done').checked});
+      Object.assign(it,{title:$('#r-title').value.trim()||'Registrazione',date:d,start:$('#r-start').value,end:$('#r-end').value,place:$('#r-place').value,planned:$('#r-planned').value,notes:$('#r-notes').value,color:readColor(m),done:$('#r-done').checked});
       closeModal();await put(it);
       for(const l of links){const o=items[l.id];
         const c=created.has(l.id)||!o?{id:l.id,type:'content',title:l.title,date:l.date,time:cfg.time||'',plat:cfg.plat?[...cfg.plat]:[],notes:'',st:{idea:{done:true,date:today(),time:nowT()}}}:clone(o);
@@ -524,6 +541,7 @@ function editEvent(id,pre){pre=pre||{};
     <div class="row3"><label class="f">Data<input type="date" id="e-date" value="${esc(it.date)}"></label><label class="f">Dalle<input type="time" id="e-start" value="${esc(it.start)}"></label><label class="f">Alle<input type="time" id="e-end" value="${esc(it.end)}"></label></div>
     <div class="row3"><label class="f">Luogo<input id="e-place" value="${esc(it.place)}"></label><label class="f">Referente<input id="e-contact" value="${esc(it.contact||'')}" placeholder="Nome e telefono"></label></div>
     <div class="f">Da preparare<div id="e-ck"></div><div class="cl"><input type="text" id="e-new" placeholder="Es. portare 10 copie, slide, microfono"><button type="button" class="btn ghost sm" id="e-add">Aggiungi</button></div></div>
+    ${colorField(it.color)}
     <label class="f">Note<textarea id="e-notes" rows="4" placeholder="Scaletta dell'intervento, indicazioni…">${esc(it.notes)}</textarea></label>
     <label class="ck"><input type="checkbox" id="e-done"${it.done?' checked':''}> Fatto</label></div>`+foot(id),m=>{
     drawCk();const addCk=()=>{const v=$('#e-new').value.trim();if(!v)return;it.check.push({t:v,done:false});$('#e-new').value='';dirty=true;drawCk();$('#e-new').focus()};
@@ -531,7 +549,7 @@ function editEvent(id,pre){pre=pre||{};
     $$('#e-cat .chip',m).forEach(b=>b.onclick=()=>{$$('#e-cat .chip',m).forEach(x=>x.classList.remove('on'));b.classList.add('on')});
     if(id)armDel($('#f-del'),()=>del(id));
     $('#f-save').onclick=()=>{const t=$('#e-title').value.trim(),d=$('#e-date').value;if(!t||!d){(t?$('#e-date'):$('#e-title')).focus();toast('Servono titolo e data.');return}
-      const c=m.querySelector('#e-cat .on');Object.assign(it,{title:t,cat:c?c.dataset.c:'Altro',date:d,start:$('#e-start').value,end:$('#e-end').value,place:$('#e-place').value,contact:$('#e-contact').value,notes:$('#e-notes').value,check:it.check.filter(x=>x.t.trim()),done:$('#e-done').checked});closeModal();put(it)}})}
+      const c=m.querySelector('#e-cat .on');Object.assign(it,{title:t,cat:c?c.dataset.c:'Altro',date:d,start:$('#e-start').value,end:$('#e-end').value,place:$('#e-place').value,contact:$('#e-contact').value,notes:$('#e-notes').value,color:readColor(m),check:it.check.filter(x=>x.t.trim()),done:$('#e-done').checked});closeModal();put(it)}})}
 
 function settings(){const c=clone(cfg);
   openModal(head('Impostazioni','content')+`<div class="mb">
