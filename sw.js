@@ -1,6 +1,6 @@
 // Agenda MetaLibro: tiene l'app disponibile anche senza connessione.
 // Quando cambi i file, aumenta il numero di versione qui sotto.
-const VERSION = 'agenda-ml-v5';
+const VERSION = 'agenda-ml-v6';
 const SHELL = ['./', 'index.html', 'config.js', 'supabase.js', 'manifest.webmanifest',
   'icona-192.png', 'icona-512.png', 'favicon-32.png', 'maskable-512.png', 'apple-touch-icon.png', 'favicon-48.png'];
 
