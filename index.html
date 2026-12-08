@@ -46,7 +46,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--cc);box-sha
 .top{background:var(--band);color:var(--ink);padding:calc(18px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left));border-bottom:1px solid var(--cc);box-shadow:0 1px 14px rgba(0,244,0,.25)}
 .top .in{max-width:1360px;margin:0 auto}
 .brand{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-.brand h1{font-size:clamp(24px,3.4vw,34px);margin-right:auto;display:flex;align-items:center;gap:12px}.brand h1 svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 0 6px rgba(0,244,0,.6))}.brand h1>span{letter-spacing:-.02em}.brand .m1{color:var(--ink)}.brand .m2{color:var(--cc)}.brand .m3{color:var(--mute);font-weight:500;margin-left:4px}
+.brand h1{font-size:clamp(24px,3.4vw,34px);margin-right:auto;display:flex;align-items:center;gap:12px}.brand h1 .logo{width:40px;height:40px;flex:none;border-radius:50%;box-shadow:0 0 14px rgba(0,244,0,.25)}.brand h1>span{letter-spacing:-.02em}.brand .m1{color:var(--ink)}.brand .m2{color:var(--cc)}.brand .m3{color:var(--mute);font-weight:500;margin-left:4px}
 #sync{font-size:13px;color:var(--mute);width:100%;order:3;display:flex;align-items:center;gap:8px}#sync::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--cc);box-shadow:0 0 6px var(--cc)}
 
 .tabs{display:flex;gap:2px;margin-top:16px;overflow-x:auto}
@@ -59,7 +59,7 @@ main{max-width:1360px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 #toast[hidden]{display:none}#toast button{background:none;border:0;color:var(--cc);font-weight:700;cursor:pointer}
 </style>
 <header class="top"><div class="in">
-  <div class="brand"><h1><svg viewBox="0 0 600 600" role="img" aria-label="Logo MetaLibro"><path fill="#00F400" d="M100.0 492.7 L100.0 136.7 C100.0 125.1 100.0 113.4 106.7 106.7 C113.4 100.0 125.1 100.0 136.7 100.0 L157.9 100.0 C164.1 100.0 170.4 100.0 175.5 97.9 C180.7 95.7 185.1 91.3 189.6 86.9 L228.4 48.0 C241.6 34.8 254.7 21.7 250.2 10.8 C245.7 0.0 227.1 0.0 208.5 0.0 L44.8 0.0 C30.6 0.0 16.4 0.0 8.2 8.2 C0.0 16.4 0.0 30.6 0.0 44.8 L0.0 389.4 C0.0 393.0 0.0 396.7 0.7 399.8 C1.5 403.0 3.1 406.2 4.7 409.5 L52.0 504.0 C63.8 527.6 75.6 551.2 87.8 548.3 C100.0 545.5 100.0 519.1 100.0 492.7Z M600.0 389.4 L600.0 44.8 C600.0 30.6 600.0 16.4 591.8 8.2 C583.6 0.0 569.4 0.0 555.2 0.0 L391.5 0.0 C372.9 0.0 354.3 0.0 349.8 10.8 C345.3 21.7 358.4 34.8 371.6 48.0 L410.4 86.9 C414.9 91.3 419.3 95.7 424.5 97.9 C429.6 100.0 435.9 100.0 442.1 100.0 L463.3 100.0 C474.9 100.0 486.6 100.0 493.3 106.7 C500.0 113.4 500.0 125.1 500.0 136.7 L500.0 492.7 C500.0 519.1 500.0 545.5 512.2 548.3 C524.4 551.2 536.2 527.6 548.0 504.0 L595.3 409.5 C596.9 406.2 598.5 403.0 599.3 399.8 C600.0 396.7 600.0 393.0 600.0 389.4Z M238.0 176.0 L263.3 226.6 C273.7 247.5 284.2 268.3 300.0 268.3 C315.8 268.3 326.3 247.5 336.7 226.6 L362.0 176.0 C366.7 166.6 371.4 157.1 370.0 148.2 C368.6 139.3 361.1 131.8 353.6 124.3 L331.7 102.4 C321.6 92.3 311.6 82.3 300.0 82.3 C288.4 82.3 278.4 92.3 268.3 102.4 L246.4 124.3 C238.9 131.8 231.4 139.3 230.0 148.2 C228.6 157.1 233.3 166.6 238.0 176.0Z"/></svg><span><span class="m1">Meta</span><span class="m2">Libro</span><span class="m3"> · Agenda</span></span></h1>
+  <div class="brand"><h1><img class="logo" src="logo-badge.png" width="40" height="40" alt="Logo MetaLibro"><span><span class="m1">Meta</span><span class="m2">Libro</span><span class="m3"> · Agenda</span></span></h1>
     <button class="btn ghost sm" id="install" hidden>Installa l’app</button>
     <button class="btn ghost sm" id="notif" hidden>Attiva promemoria</button>
     <span id="robadge">Sola lettura</span>
@@ -260,12 +260,12 @@ body.ro .slip,body.ro .card{cursor:pointer}
 #login{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse 60% 50% at 50% 30%,rgba(0,244,0,.08),transparent 70%),var(--bg);display:grid;place-items:center;padding:24px}
 #login[hidden]{display:none}
 #login form{width:min(380px,100%);display:grid;gap:14px}
-#login svg{width:64px;height:64px;filter:drop-shadow(0 0 10px rgba(0,244,0,.6));justify-self:center}
+#login .logo{width:96px;height:96px;justify-self:center;border-radius:50%;box-shadow:0 0 30px rgba(0,244,0,.25)}
 #login h2{text-align:center;font-size:30px}#login h2 span{color:var(--cc)}
 #login .err{color:var(--bad);font-size:14px;min-height:1.2em;margin:0}
 </style>
 <div id="login" hidden><form id="lf" autocomplete="on">
-  <svg viewBox="0 0 600 600" aria-hidden="true"><path fill="#00F400" d="M100.0 492.7 L100.0 136.7 C100.0 125.1 100.0 113.4 106.7 106.7 C113.4 100.0 125.1 100.0 136.7 100.0 L157.9 100.0 C164.1 100.0 170.4 100.0 175.5 97.9 C180.7 95.7 185.1 91.3 189.6 86.9 L228.4 48.0 C241.6 34.8 254.7 21.7 250.2 10.8 C245.7 0.0 227.1 0.0 208.5 0.0 L44.8 0.0 C30.6 0.0 16.4 0.0 8.2 8.2 C0.0 16.4 0.0 30.6 0.0 44.8 L0.0 389.4 C0.0 393.0 0.0 396.7 0.7 399.8 C1.5 403.0 3.1 406.2 4.7 409.5 L52.0 504.0 C63.8 527.6 75.6 551.2 87.8 548.3 C100.0 545.5 100.0 519.1 100.0 492.7Z M600.0 389.4 L600.0 44.8 C600.0 30.6 600.0 16.4 591.8 8.2 C583.6 0.0 569.4 0.0 555.2 0.0 L391.5 0.0 C372.9 0.0 354.3 0.0 349.8 10.8 C345.3 21.7 358.4 34.8 371.6 48.0 L410.4 86.9 C414.9 91.3 419.3 95.7 424.5 97.9 C429.6 100.0 435.9 100.0 442.1 100.0 L463.3 100.0 C474.9 100.0 486.6 100.0 493.3 106.7 C500.0 113.4 500.0 125.1 500.0 136.7 L500.0 492.7 C500.0 519.1 500.0 545.5 512.2 548.3 C524.4 551.2 536.2 527.6 548.0 504.0 L595.3 409.5 C596.9 406.2 598.5 403.0 599.3 399.8 C600.0 396.7 600.0 393.0 600.0 389.4Z M238.0 176.0 L263.3 226.6 C273.7 247.5 284.2 268.3 300.0 268.3 C315.8 268.3 326.3 247.5 336.7 226.6 L362.0 176.0 C366.7 166.6 371.4 157.1 370.0 148.2 C368.6 139.3 361.1 131.8 353.6 124.3 L331.7 102.4 C321.6 92.3 311.6 82.3 300.0 82.3 C288.4 82.3 278.4 92.3 268.3 102.4 L246.4 124.3 C238.9 131.8 231.4 139.3 230.0 148.2 C228.6 157.1 233.3 166.6 238.0 176.0Z"/></svg>
+  <img class="logo" src="logo-badge.png" width="96" height="96" alt="">
   <h2>Meta<span>Libro</span> Agenda</h2>
   <p class="hint" id="lmsg" style="text-align:center">Accedi con l’account del team.</p>
   <label class="f">Email<input type="email" name="email" autocomplete="username" required></label>
@@ -674,7 +674,7 @@ const notified=new Set();
 function checkReminders(){if(!('Notification' in window)||Notification.permission!=='granted')return;const now=new Date(),td=today(),m=now.getHours()*60+now.getMinutes();
   for(const it of Object.values(items)){if(it.type==='content'||it.date!==td||!it.start||it.done)continue;const[h,mm]=it.start.split(':').map(Number),d=h*60+mm-m;
     if(d>=0&&d<=30&&!notified.has(it.id)){notified.add(it.id);const body=(it.type==='rec'?'Registrazione':'Impegno')+' alle '+it.start+': '+(it.title||'')+(it.place?' · '+it.place:'');
-      if(swReg&&swReg.showNotification)swReg.showNotification('Agenda MetaLibro',{body,icon:'icona-192.png',tag:it.id});else try{new Notification('Agenda MetaLibro',{body})}catch(e){}}}}
+      if(swReg&&swReg.showNotification)swReg.showNotification('Agenda MetaLibro',{body,icon:'ml-192.png',tag:it.id});else try{new Notification('Agenda MetaLibro',{body})}catch(e){}}}}
 setInterval(checkReminders,60000);
 if('Notification' in window&&Notification.permission==='default'){const b=$('#notif');b.hidden=false;b.onclick=async()=>{const p=await Notification.requestPermission();b.hidden=true;if(p==='granted'){toast('Promemoria attivi mentre l’app è aperta: ti avviso 30 minuti prima.');checkReminders()}}}
 
